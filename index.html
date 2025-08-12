@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador de Profesores 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #e2e8f0;
+            --bg-tertiary: #cbd5e1;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --card-bg: rgba(255, 255, 255, 0.8);
+            --card-border: rgba(255, 255, 255, 0.6);
+            --search-bg: rgba(255, 255, 255, 0.9);
+            --search-focus: rgba(255, 255, 255, 0.95);
+            --tab-bg: rgba(255, 255, 255, 0.7);
+            --tab-active: rgba(255, 255, 255, 0.9);
+            --shadow-light: rgba(0, 0, 0, 0.1);
+            --shadow-medium: rgba(0, 0, 0, 0.15);
+        }
+        
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --card-bg: rgba(30, 41, 59, 0.8);
+            --card-border: rgba(51, 65, 85, 0.6);
+            --search-bg: rgba(30, 41, 59, 0.9);
+            --search-focus: rgba(30, 41, 59, 0.95);
+            --tab-bg: rgba(30, 41, 59, 0.7);
+            --tab-active: rgba(30, 41, 59, 0.9);
+            --shadow-light: rgba(0, 0, 0, 0.3);
+            --shadow-medium: rgba(0, 0, 0, 0.4);
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, var(--bg-tertiary) 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 15px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        .theme-toggle {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px var(--shadow-light);
+        }
+        
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px var(--shadow-medium);
+        }
+        
+        .theme-icon {
+            width: 20px;
+            height: 20px;
+            color: var(--text-secondary);
+            transition: all 0.3s ease;
+        }
+        
+        .theme-toggle:hover .theme-icon {
+            color: var(--text-primary);
+        }
+        
+        .logo-container {
+            display: inline-block;
+            padding: 12px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: 0 4px 15px var(--shadow-light);
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        .main-title {
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            margin-bottom: 24px;
+            font-weight: 300;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--tab-bg);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+        }
+        
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+        
+        .search-container {
+            margin-bottom: 32px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+        }
+        
+        .search-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+            border-radius: 24px;
+            filter: blur(20px);
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 16px 20px;
+            padding-right: 60px;
+            font-size: 1rem;
+            color: var(--text-primary);
+            background: var(--search-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            outline: none;
+            transition: all 0.3s ease;
+            position: relative;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 25px var(--shadow-light);
+        }
+        
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+        
+        .search-input:focus {
+            background: var(--search-focus);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1), 0 12px 35px var(--shadow-medium);
+            border-color: rgba(99, 102, 241, 0.3);
+        }
+        
+        .search-icon {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            width: 20px;
+            height: 20px;
+        }
+        
+        .filter-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 32px;
+        }
+        
+        .tabs-container {
+            display: flex;
+            background: var(--tab-bg);
+            padding: 4px;
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 8px 25px var(--shadow-light);
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        .tab-button {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .tab-button.active {
+            background: var(--tab-active);
+            color: var(--text-primary);
+            box-shadow: 0 4px 15px var(--shadow-light);
+        }
+        
+        .tab-button:hover:not(.active) {
+            color: var(--text-primary);
+            background: var(--search-bg);
+        }
+        
+        .results-counter {
+            text-align: center;
+            margin-bottom: 24px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 300;
+        }
+        
+        .professors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .professor-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 24px;
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 4px 15px var(--shadow-light);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .professor-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px var(--shadow-medium);
+        }
+        
+        .professor-card.good {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), var(--card-bg));
+        }
+        
+        .professor-card.bad {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.05), var(--card-bg));
+        }
+        
+        .card-decorative {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 60px;
+            height: 60px;
+            border-bottom-left-radius: 20px;
+        }
+        
+        .card-decorative.good {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), transparent);
+        }
+        
+        .card-decorative.bad {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), transparent);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+        
+        .professor-name-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-top: 6px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .status-dot.good {
+            background: #10b981;
+        }
+        
+        .status-dot.bad {
+            background: #f59e0b;
+        }
+        
+        .professor-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            line-height: 1.4;
+            word-break: break-words;
+        }
+        
+        .status-badge-card {
+            padding: 6px 12px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            flex-shrink: 0;
+            border: 1px solid;
+        }
+        
+        .status-badge-card.good {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+        
+        .status-badge-card.bad {
+            background: rgba(245, 158, 11, 0.1);
+            color: #d97706;
+            border-color: rgba(245, 158, 11, 0.2);
+        }
+        
+        .criticism-container {
+            border-left: 3px solid;
+            padding-left: 16px;
+            margin-top: 16px;
+        }
+        
+        .criticism-container.good {
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        
+        .criticism-container.bad {
+            border-color: rgba(245, 158, 11, 0.3);
+        }
+        
+        .criticism-text {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        
+        .no-results-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+            opacity: 0.6;
+        }
+        
+        .no-results-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        
+        .no-results-text {
+            color: var(--text-muted);
+            font-size: 1rem;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px 10px;
+            }
+            
+            .main-title {
+                font-size: 2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+                padding: 0 10px;
+            }
+            
+            .professors-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            
+            .professor-card {
+                padding: 20px;
+                border-radius: 16px;
+            }
+            
+            .search-input {
+                padding: 14px 18px;
+                padding-right: 50px;
+                border-radius: 20px;
+            }
+            
+            .tabs-container {
+                border-radius: 12px;
+            }
+            
+            .tab-button {
+                padding: 10px 16px;
+                font-size: 0.8rem;
+            }
+            
+            .logo-icon {
+                width: 32px;
+                height: 32px;
+            }
+            
+            .status-badge {
+                font-size: 0.8rem;
+                padding: 6px 12px;
+            }
+            
+            .theme-toggle {
+                width: 42px;
+                height: 42px;
+            }
+            
+            .theme-icon {
+                width: 18px;
+                height: 18px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .main-title {
+                font-size: 1.8rem;
+            }
+            
+            .professor-card {
+                padding: 16px;
+            }
+            
+            .professor-name {
+                font-size: 1rem;
+            }
+            
+            .criticism-text {
+                font-size: 0.9rem;
+            }
+            
+            .theme-toggle {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .theme-icon {
+                width: 16px;
+                height: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <button id="themeToggle" class="theme-toggle" title="Cambiar tema">
+                <svg class="theme-icon sun-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+                <svg class="theme-icon moon-icon hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                </svg>
+            </button>
+            
+            <h1 class="main-title">
+                <span class="gradient-text">Profesores</span><span style="color: var(--text-secondary);">2025</span>
+            </h1>
+            <p class="subtitle">
+                Encuentra reseñas y comentarios de la comunidad estudiantil sobre profesores universitarios
+            </p>
+            <div class="status-badge">
+                <div class="pulse-dot"></div>
+                <span>Actualizado hasta el 6 de agosto de 2025</span>
+                <span>•</span>
+                <span style="font-weight: 500;">El que Apoya la Comunidad</span>
+            </div>
+        </div>
+
+        <div class="search-container">
+            <div class="search-bg"></div>
+            <input 
+                type="text" 
+                id="searchInput" 
+                placeholder="Buscar profesor..."
+                class="search-input"
+            >
+            <svg class="search-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+        </div>
+
+        <div class="filter-tabs">
+            <div class="tabs-container">
+                <button id="allTab" class="tab-button active">Todos</button>
+                <button id="goodTab" class="tab-button">✓ Buenos</button>
+                <button id="badTab" class="tab-button">⚠ Cuidado</button>
+            </div>
+        </div>
+
+        <div class="results-counter">
+            <p id="resultsCounter"></p>
+        </div>
+
+        <div id="professorsGrid" class="professors-grid">
+
+        </div>
+
+        <!-- No Results -->
+        <div id="noResults" class="no-results hidden">
+            <div class="no-results-icon">🔍</div>
+            <h3 class="no-results-title">No se encontraron profesores</h3>
+            <p class="no-results-text">
+                Intenta con otro nombre o verifica la ortografía
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const profesores = {
+            malos: [
+                { nombre: "Julia Paulina Díaz Ortiz", critica: "Muy buena exponiendo su materia, experta en detectar plagio y muy perfeccionista, nada flexible, y pone muy mala nota" },
+                { nombre: "Leonardo Pineda Pérez", critica: "Su clase son 50% en el carro 50% en el centro, el examen lo descargar, llenas y resubes te da hasta 3 horas" },
+                { nombre: "Thomas/Rodriguez, Haward Natanael", critica: "Del itla pa' unicaribe, si das clase con el procura renunciar del trabajo te va a bombardear de practica" },
+                { nombre: "Cesar Augusto Mercedes Báez", critica: "Del itla pa' unicaribe, si das clase con el procura renunciar del trabajo te va a bombardear de practica" },
+                { nombre: "Cedieu Saint", critica: "El gringo negro, toda su clase es totalmente en inglés, el dice que esta prohibido hablar español en su clase" },
+                { nombre: "Danerys Garcia Peña", critica: "Obsesionada con el plagio y IA, impulsiva, dramática e intensa" },
+                { nombre: "Adalberto Castillo", critica: "Sin crítica específica disponible" },
+                { nombre: "Maria Esperanza Alfonseca Nivar", critica: "Si sufre de la presión no la coja, dramática, extremista, intensa y da boches hasta por respirar" },
+                { nombre: "Leonidas Diaz Turbi", critica: "Sin crítica específica disponible" },
+                { nombre: "Yohanny Febrier Reyes", critica: "Valera y el no se llevan mucho, militar retirado de carácter fuerte, califica jugando detimarin, y no le importa quemar una sección entera" },
+                { nombre: "Jose Luis Meran", critica: "Es que aveces es tacaño con las notas pero fuera de ahí todo bien" },
+                { nombre: "Ana Altagracia Rodríguez", critica: "Sin crítica específica disponible" },
+                { nombre: "Victoriano Molina", critica: "Sin crítica específica disponible" },
+                { nombre: "Julio Cesar Matos Santana", critica: "Sin crítica específica disponible" },
+                { nombre: "Carlos Pimentel", critica: "Bombardeo con contenido(extremista) toda su clase es en lápiz y papel (hojas sin líneas) y sus exámenes si sacas 10 puntos eres un genio" },
+                { nombre: "Hector Armando Jimenez", critica: "Pésimo profesor, tus repuestas nunca es lo que él necesita, por tanto te pone 0 en las actividades implementadas por el docente, no le facilita su #de teléfono a nadie, dice que el medio de comunicación es la plataforma y nunca responde los mensajes de la plataforma." },
+                { nombre: "Ana Mercedes Martinez", critica: "Sin crítica específica disponible" },
+                { nombre: "Rafael Radney", critica: "Sin crítica específica disponible" },
+                { nombre: "Carlos Manuel Rosario", critica: "No te deja hablar a la hora de exponer todo lo que le digas está mal y él siempre tiene la razón es un viejo arcaico que no sabe utilizar la plataforma y su calificación lo pone otra persona." },
+                { nombre: "Aymi Margarita Rochet", critica: "Sin crítica específica disponible" },
+                { nombre: "Juana Ulises", critica: "Sin crítica específica disponible" },
+                { nombre: "Angelica Beatriz Perez Medrano", critica: "Sin crítica específica disponible" },
+                { nombre: "Manuel Moises Ramirez Perez", critica: "Sin crítica específica disponible" },
+                { nombre: "Maria Altagracia Muse Reyes", critica: "Sin crítica específica disponible" },
+                { nombre: "Luis Felipe Maldonado", critica: "Sin crítica específica disponible" },
+                { nombre: "Jaconstin", critica: "Sin crítica específica disponible" },
+                { nombre: "Felix S. Uribe Sosa", critica: "Sin crítica específica disponible" },
+                { nombre: "Victoriano Perez", critica: "Sin crítica específica disponible" },
+                { nombre: "Juan Ramon Peguero", critica: "Cambia todo el contenido de la plataforma" },
+                { nombre: "Jorge Luis García Valera", critica: "El rey del infierno (evite repetir materia) Por mas que estudies no esperes un 90" },
+                { nombre: "Yanilka Anneris Mejia", critica: "Sin crítica específica disponible" },
+                { nombre: "Ana Mercedes M", critica: "Sin crítica específica disponible" },
+                { nombre: "Juan Francisco Mena Mañon", critica: "Sin crítica específica disponible" },
+                { nombre: "Maria Margarita Hiciano Hermandez", critica: "No sabe manejar bien la plataforma, aparte de que si le pides ayuda dice que no puede." },
+                { nombre: "Damian Peralta", critica: "Es una obligación escribir en cuaderno, se enfoca mucho en que aprendas, pero hace comentarios ofensivos en forma de 'sarcasmo' se burla de las respuestas incorrectas o hace chistes sexuales.... es sumamente estricto." },
+                { nombre: "Sonia Colon", critica: "Sin crítica específica disponible" },
+                { nombre: "Ricardo Moreno Diaz", critica: "Sin crítica específica disponible" },
+                { nombre: "Enna Lucila Contreras de Alba", critica: "Sin crítica específica disponible" },
+                { nombre: "Andres Brito Rodriguez", critica: "No enseña bien y es califica como si jugara con la nota" },
+                { nombre: "Roberto Antonio Nuñez", critica: "No explica la clase, califica deacuerdo a su teoría, le cambia las fechas ala actividades" },
+                { nombre: "Juan Danilo Encarnacion", critica: "Sin crítica específica disponible" },
+                { nombre: "Clara Rosmairys de la Cruz", critica: "Sin crítica específica disponible" },
+                { nombre: "Gloria Betania Dolores", critica: "Sin crítica específica disponible" },
+                { nombre: "Juan Cancio Perez", critica: "Sin crítica específica disponible" },
+                { nombre: "Feliz Infante Fajador", critica: "Sin crítica específica disponible" },
+                { nombre: "Freddy Antonio Gonzales", critica: "Es gay, muy prepotente, eso lo justifica con que él era el maestro y que tenía que hacerse lo que el dijera o se iban de la clase" }
+            ],
+            buenos: [
+                { nombre: "Abad/Puello, Teresa", critica: "Literalmente un amor" },
+                { nombre: "De Los Santos, Arcairis", critica: "Buena" },
+                { nombre: "Sepulveda/Gutierrez, Maria Del Pilar", critica: "100% recomendada" },
+                { nombre: "Feliz/Santana, Dolores", critica: "Buena" },
+                { nombre: "Nina/Mendez, Mercedes Tamara", critica: "Buena" },
+                { nombre: "Ruiz/Nina, Nurkis Amalia", critica: "Buena" },
+                { nombre: "Sanchez/Rojas, Argeny Miguel", critica: "Con el se aprende es medio bipolar aveces" },
+                { nombre: "Fructuoso/Perez, Danilo", critica: "Enseña bien y se preocupa por que aprendas" },
+                { nombre: "Sanchez/Encarnacion, Jose", critica: "Enseña bien y se preocupa por que aprendas" },
+                { nombre: "De La Cruz/Gonzalez, Omar Antonio De Jesus", critica: "El es bien" },
+                { nombre: "Michel/Saviñon, Francisco Fausto", critica: "El es bien" },
+                { nombre: "De/Jesus Martinez, Dany", critica: "Con el se pasa pero no se aprende" },
+                { nombre: "Medina, Dalys Mercedes", critica: "Excelente" },
+                { nombre: "Santana, Gertrudis Maria", critica: "Excelente" },
+                { nombre: "Sanchez/Suriel, Juan Jose", critica: "Es bien" },
+                { nombre: "Alcantara/Roa, Lenin Arturo", critica: "Le dicen 'el Mago' entra ala clase y en hora de receso se desaparece hasta el otro encuentro (Se pasa pero no se aprende)" },
+                { nombre: "Suarez/Abreu, Ricardo", critica: "Las clases de el son ver videos en Youtube" },
+                { nombre: "Reyes/Batista, Olga Maria", critica: "Enseña bien" },
+                { nombre: "Garcia/Garcia, Ramona", critica: "La Mejor en todo el sentido" },
+                { nombre: "Feliz/Santana, Dolores", critica: "Excelente maestra" },
+                { nombre: "Vallejo/Vizcaino, Reymundo", critica: "El es termino medio" },
+                { nombre: "Meran/Hernandez, Jose Luis", critica: "El es termino medio" },
+                { nombre: "Pimentel/Carrion, Marcos Esmiz", critica: "Enseña bien y se preocupa por que aprendas" },
+                { nombre: "De La Rosa/Nuñez, Wendy Del Carmen", critica: "Ella es bien" },
+                { nombre: "Santa/Silverio, Aura Esther", critica: "Enseña bien y se preocupa por que aprendas" }
+            ]
+        };
+
+        let currentFilter = 'all';
+        let allProfesores = [];
+        let filteredProfesores = [];
+
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            applyTheme(savedTheme);
+        }
+
+        function applyTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            
+            const sunIcon = document.querySelector('.sun-icon');
+            const moonIcon = document.querySelector('.moon-icon');
+            
+            if (theme === 'dark') {
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            } else {
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            }
+            
+            localStorage.setItem('theme', theme);
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            applyTheme(newTheme);
+        }
+
+        function initializeProfesores() {
+            allProfesores = [
+                ...profesores.buenos.map(p => ({...p, type: 'bueno'})),
+                ...profesores.malos.map(p => ({...p, type: 'malo'}))
+            ];
+            
+            allProfesores.sort((a, b) => {
+                return a.nombre.localeCompare(b.nombre, 'es', { 
+                    sensitivity: 'base',
+                    ignorePunctuation: true 
+                });
+            });
+            
+            filteredProfesores = [...allProfesores];
+        }
+
+        function renderProfesores(profesoresToRender) {
+            const grid = document.getElementById('professorsGrid');
+            const noResults = document.getElementById('noResults');
+            
+            if (profesoresToRender.length === 0) {
+                grid.classList.add('hidden');
+                noResults.classList.remove('hidden');
+                updateResultsCounter(0);
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            noResults.classList.add('hidden');
+            
+            grid.innerHTML = profesoresToRender.map((profesor, index) => {
+                const isGood = profesor.type === 'bueno';
+                const cardClass = isGood ? 'professor-card good' : 'professor-card bad';
+                const decorativeClass = isGood ? 'card-decorative good' : 'card-decorative bad';
+                const dotClass = isGood ? 'status-dot good' : 'status-dot bad';
+                const badgeClass = isGood ? 'status-badge-card good' : 'status-badge-card bad';
+                const criticismClass = isGood ? 'criticism-container good' : 'criticism-container bad';
+                const badgeText = isGood ? '✓ Bueno' : '⚠ Cuidado';
+                
+                return `
+                    <div class="${cardClass}">
+                        <div class="${decorativeClass}"></div>
+                        <div class="card-header">
+                            <div class="professor-name-container">
+                                <div class="${dotClass}"></div>
+                                <h3 class="professor-name">${profesor.nombre}</h3>
+                            </div>
+                            <span class="${badgeClass}">${badgeText}</span>
+                        </div>
+                        <div class="${criticismClass}">
+                            <p class="criticism-text">${profesor.critica}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            updateResultsCounter(profesoresToRender.length);
+        }
+
+        function updateResultsCounter(count) {
+            const counter = document.getElementById('resultsCounter');
+            if (count === 0) {
+                counter.textContent = '';
+            } else {
+                const filterText = currentFilter === 'all' ? 'profesores' : 
+                                 currentFilter === 'good' ? 'profesores recomendados' : 
+                                 'profesores con advertencias';
+                counter.textContent = `${count} ${filterText} encontrados`;
+            }
+        }
+
+        function filterProfesores() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            let baseList = allProfesores;
+            if (currentFilter === 'good') {
+                baseList = allProfesores.filter(p => p.type === 'bueno');
+            } else if (currentFilter === 'bad') {
+                baseList = allProfesores.filter(p => p.type === 'malo');
+            }
+            
+            filteredProfesores = baseList.filter(profesor => 
+                profesor.nombre.toLowerCase().includes(searchTerm) ||
+                profesor.critica.toLowerCase().includes(searchTerm)
+            );
+            
+            renderProfesores(filteredProfesores);
+        }
+
+        document.getElementById('searchInput').addEventListener('input', filterProfesores);
+
+        document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+        function setActiveTab(tabId) {
+            document.querySelectorAll('.tab-button').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        document.getElementById('allTab').addEventListener('click', () => {
+            currentFilter = 'all';
+            setActiveTab('allTab');
+            filterProfesores();
+        });
+
+        document.getElementById('goodTab').addEventListener('click', () => {
+            currentFilter = 'good';
+            setActiveTab('goodTab');
+            filterProfesores();
+        });
+
+        document.getElementById('badTab').addEventListener('click', () => {
+            currentFilter = 'bad';
+            setActiveTab('badTab');
+            filterProfesores();
+        });
+
+        initializeTheme();
+        initializeProfesores();
+        renderProfesores(filteredProfesores);
+    </script>
+</body>
+</html>
